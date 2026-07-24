@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200">
+  <defs>
+    <radialGradient id="g" cx="70%" cy="20%" r="80%">
+      <stop offset="0" stop-color="#164f35"/>
+      <stop offset="1" stop-color="#0d1511"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="1200" fill="url(#g)"/>
+  <circle cx="450" cy="460" r="190" fill="#182a21" stroke="#2ddc77" stroke-opacity=".22" stroke-width="3"/>
+  <path d="M170 1200c25-285 125-430 280-430s255 145 280 430z" fill="#111b16" stroke="#2ddc77" stroke-opacity=".16" stroke-width="3"/>
+  <text x="450" y="500" text-anchor="middle" fill="#83f2ae" font-family="Arial,sans-serif" font-size="96" font-weight="700">МС</text>
+  <text x="450" y="1090" text-anchor="middle" fill="#a7b5ac" font-family="Arial,sans-serif" font-size="28">Добавьте фотографию в папку assets</text>
+</svg>
