@@ -83,7 +83,10 @@
 
         <div class="portrait reveal">
           <div class="portrait__frame">
-            <img class="portrait-image" src="assets/portrait-placeholder.svg" data-src="assets/maxim-sinichkin.webp" data-mobile-src="assets/maxim-sinichkin-mobile.webp" width="1200" height="1798" alt="Максим Синичкин, внешний финансовый директор" fetchpriority="high">
+            <picture>
+              <source media="(max-width: 767px)" srcset="assets/maxim-sinichkin-mobile.webp">
+              <img class="portrait-image" src="assets/maxim-sinichkin.webp" width="1200" height="1798" alt="Максим Синичкин, внешний финансовый директор" fetchpriority="high">
+            </picture>
             <div class="portrait__shade"></div>
             <div class="portrait__caption"><i></i><p><strong>Финансы как система</strong><small>от данных — к управленческим решениям</small></p></div>
           </div>
@@ -171,13 +174,13 @@
     <section class="section section--alt grid-bg" id="cases">
       <div class="container">
         <header class="section-head reveal">
-          <div><p class="eyebrow">Подтверждённые результаты</p><h2>Результаты, выраженные в цифрах</h2></div>
+          <div><p class="eyebrow">Результаты из практики по данным управленческой отчётности</p><h2>Результаты, выраженные в цифрах</h2></div>
           <p>Три обезличенных кейса из практики. Названия компаний не раскрываются.</p>
         </header>
         <div class="case-grid">
-          <article class="case-card reveal"><header><span>Кейс 01</span><small>Сокращение потерь</small></header><strong class="case-number">≈500 000 ₽</strong><b>экономии в месяц</b><p>Анализ расходов и процессов помог выявить и сократить регулярные финансовые потери бизнеса.</p></article>
-          <article class="case-card case-card--focus reveal"><header><span>Кейс 02</span><small>Контроль ФОТ</small></header><strong class="case-number">≈700 000 ₽</strong><b>дополнительной чистой прибыли в месяц</b><div class="proof"><strong>−2 п.п.</strong><span>доли ФОТ при обороте ≈35 млн ₽ в месяц</span></div><p>Контроль расходов на персонал напрямую усилил чистую прибыль бизнеса.</p></article>
-          <article class="case-card reveal"><header><span>Кейс 03</span><small>Рост рентабельности</small></header><strong class="case-number">9% <i>→</i> 19%</strong><b>за шесть месяцев</b><p>Рентабельность по чистой прибыли выросла при обороте бизнеса около 14 млн рублей в месяц.</p></article>
+          <article class="case-card reveal"><header><span>Кейс 01</span><small>Оптимизация налоговой системы</small></header><strong class="case-number">≈500 000 ₽</strong><b>экономии в месяц</b><p>Выявил неучтённое условие выбранного налогового режима, пересчитал доступные варианты и вместе с бухгалтерией изменил систему налогообложения.</p></article>
+          <article class="case-card case-card--focus reveal"><header><span>Кейс 02</span><small>Контроль ФОТ</small></header><strong class="case-number">−2 п.п.</strong><b>доли фонда оплаты труда</b><div class="proof"><strong>≈700 000 ₽</strong><span>расчётный масштаб снижения расходов при обороте 35 млн ₽ в месяц и прочих равных</span></div><p>Снижение доли ФОТ позволило сократить нагрузку расходов на финансовый результат бизнеса.</p></article>
+          <article class="case-card reveal"><header><span>Кейс 03</span><small>Рост рентабельности</small></header><strong class="case-number">9% <i>→</i> 19%</strong><b>средняя чистая рентабельность</b><p>Средняя чистая рентабельность за январь–апрель 2022 года составляла 9%, а за сентябрь–декабрь — 19%. Результат достигнут после внедрения отчётности и последующих решений команды.</p></article>
         </div>
         <p class="fine-print reveal">Результаты представлены в обезличенном виде. Названия компаний не раскрываются.</p>
       </div>
@@ -224,7 +227,12 @@
             <blockquote>Я вижу за каждой цифрой реальный процесс: продажи, закупки, сотрудников, запасы, обязательства и решения руководителей.</blockquote>
           </div>
           <aside class="about__side reveal">
-            <div class="about__photo"><img class="portrait-image" src="assets/portrait-placeholder.svg" data-src="assets/maxim-sinichkin.webp" data-mobile-src="assets/maxim-sinichkin-mobile.webp" width="1200" height="1798" loading="lazy" alt="Максим Синичкин"></div>
+            <div class="about__photo">
+              <picture>
+                <source media="(max-width: 767px)" srcset="assets/maxim-sinichkin-mobile.webp">
+                <img class="portrait-image" src="assets/maxim-sinichkin.webp" width="1200" height="1798" loading="lazy" alt="Максим Синичкин">
+              </picture>
+            </div>
             <ol class="timeline">
               <li><span>2019</span><p><strong>Инженерное образование</strong><small>физика, математика, системное мышление</small></p></li>
               <li><span>2021</span><p><strong>Переход в финансы</strong><small>создание управленческого учёта с нуля</small></p></li>
