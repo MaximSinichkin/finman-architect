@@ -14,6 +14,7 @@
   --line: #d7ddcf;
   --line-on-dark: #47574b;
   --max-width: 1160px;
+  --header-height: 77px;
   --serif: Georgia, "Times New Roman", serif;
   --sans: Arial, "Segoe UI", sans-serif;
 }
@@ -24,7 +25,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 24px;
+  scroll-padding-top: calc(var(--header-height) + 16px);
 }
 
 body {
@@ -87,7 +88,7 @@ a {
 
 .skip-link {
   position: fixed;
-  z-index: 3;
+  z-index: 6;
   top: 10px;
   left: 10px;
   padding: 10px 16px;
@@ -111,8 +112,9 @@ a {
 }
 
 .header {
-  position: relative;
-  z-index: 1;
+  position: sticky;
+  z-index: 5;
+  top: 0;
   background: var(--pine);
   color: var(--white);
 }
@@ -170,6 +172,7 @@ a {
   display: flex;
   min-height: 44px;
   align-items: center;
+  white-space: nowrap;
 }
 
 .nav a:hover {
@@ -778,6 +781,33 @@ a {
   font-size: .875rem;
 }
 
+.back-to-top {
+  position: fixed;
+  z-index: 4;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid #ac925f;
+  border-radius: 9px;
+  background: var(--pine);
+  box-shadow: 0 3px 14px #111d1840;
+  color: var(--gold-bright);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.back-to-top[hidden] {
+  display: none;
+}
+
+.back-to-top:hover {
+  background: #384135;
+}
+
 @media (max-width: 960px) {
   .header__cta {
     display: none;
@@ -797,13 +827,13 @@ a {
 }
 
 @media (max-width: 760px) {
+  :root {
+    --header-height: 65px;
+  }
+
   .header__inner {
     min-height: 65px;
     gap: 12px;
-  }
-
-  .nav .nav__desktop {
-    display: none;
   }
 
   .container {
@@ -869,6 +899,38 @@ a {
   }
 }
 
+@media (max-width: 560px) {
+  :root {
+    --header-height: 92px;
+  }
+
+  .header__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-top: 3px;
+  }
+
+  .brand {
+    justify-self: start;
+  }
+
+  .nav {
+    justify-content: space-between;
+    row-gap: 0;
+  }
+
+  .back-to-top {
+    right: max(12px, env(safe-area-inset-right));
+    width: 44px;
+    height: 44px;
+  }
+
+  .footer__inner {
+    padding-right: 60px;
+  }
+}
+
 @media (max-width: 520px) {
   .outcome-grid {
     grid-template-columns: 1fr;
@@ -884,7 +946,7 @@ a {
     width: calc(100% - 32px);
   }
 
-  .header__inner, .brand {
+  .brand {
     gap: 8px;
   }
 

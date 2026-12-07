@@ -3,7 +3,6 @@
     "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id",
   ];
   const storageKey = "finman-architect:utm";
-  const metrikaTag = "https://mc.yandex.ru/metrika/tag.js";
   const contactGoals = new Map([
     ["telegram", "telegram_click"],
     ["max", "max_click"],
@@ -45,6 +44,9 @@
     const counterId = Number(value);
     if (!/^\d+$/.test(value) || !Number.isSafeInteger(counterId) || counterId < 1) return;
 
+    const tagUrl = `https://mc.yandex.ru/metrika/tag.js?id=${counterId}`;
+    if (document.querySelector(`script[src="${tagUrl}"]`)) return;
+
     if (typeof window.ym !== "function") {
       const queue = function () {
         queue.a.push(arguments);
@@ -54,18 +56,33 @@
       window.ym = queue;
     }
 
+    const pageUrl = new URL(window.location.href);
+    const tags = cleanCampaignTags(pageUrl.searchParams);
+    const clickId = pageUrl.searchParams.get("yclid");
+    if (clickId && /^\d+$/.test(clickId)) tags.set("yclid", clickId);
+    pageUrl.search = tags.toString();
+    pageUrl.hash = "";
+
+    const referrer = document.referrer ? new URL(document.referrer) : null;
+    if (referrer) {
+      referrer.search = "";
+      referrer.hash = "";
+    }
+
     window.ym(counterId, "init", {
+      ssr: true,
       clickmap: false,
       trackLinks: false,
       webvisor: false,
+      accurateTrackBounce: true,
+      url: pageUrl.href,
+      referrer: referrer?.href ?? "",
     });
 
-    if (!document.querySelector(`script[src="${metrikaTag}"]`)) {
-      const script = document.createElement("script");
-      script.async = true;
-      script.src = metrikaTag;
-      document.head.append(script);
-    }
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = tagUrl;
+    document.head.append(script);
 
     return counterId;
   }
@@ -104,5 +121,36 @@
     link.addEventListener("auxclick", (event) => {
       if (event.button === 1) reachGoal(goal);
     });
+  }
+
+  const header = document.querySelector(".header");
+  if (header && "ResizeObserver" in window) {
+    const syncHeaderHeight = () => {
+      document.documentElement.style.setProperty("--header-height", `${header.offsetHeight}px`);
+    };
+    syncHeaderHeight();
+    new ResizeObserver(syncHeaderHeight).observe(header);
+  }
+
+  const backToTop = document.getElementById("back-to-top");
+  if (backToTop) {
+    backToTop.addEventListener("click", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      if (window.location.hash !== backToTop.hash) {
+        window.history.pushState(null, "", backToTop.hash);
+      }
+      if (event.detail === 0) document.querySelector(".brand")?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0 });
+    });
+
+    const updateVisibility = () => {
+      const shouldHide = window.scrollY < 400;
+      if (backToTop.hidden !== shouldHide) backToTop.hidden = shouldHide;
+    };
+
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    window.addEventListener("pageshow", updateVisibility);
+    updateVisibility();
   }
 })();
