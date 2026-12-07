@@ -1,136 +1,108 @@
 (() => {
-  "use strict";
+  const campaignParameters = [
+    "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id",
+  ];
+  const storageKey = "finman-architect:utm";
+  const metrikaTag = "https://mc.yandex.ru/metrika/tag.js";
+  const contactGoals = new Map([
+    ["telegram", "telegram_click"],
+    ["max", "max_click"],
+    ["vk", "vk_click"],
+    ["instagram", "instagram_click"],
+  ]);
 
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const menuButton = document.querySelector(".menu-button");
-  const navigation = document.querySelector(".nav");
-  const navLinks = [...document.querySelectorAll(".nav__links a")];
-  const revealItems = [...document.querySelectorAll(".reveal")];
-
-  const closeMenu = (returnFocus = false) => {
-    if (!menuButton || !navigation) return;
-    navigation.classList.remove("is-open");
-    menuButton.setAttribute("aria-expanded", "false");
-    menuButton.setAttribute("aria-label", "Открыть меню");
-    document.body.classList.remove("menu-open");
-    if (returnFocus) menuButton.focus();
-  };
-
-  const openMenu = () => {
-    if (!menuButton || !navigation) return;
-    navigation.classList.add("is-open");
-    menuButton.setAttribute("aria-expanded", "true");
-    menuButton.setAttribute("aria-label", "Закрыть меню");
-    document.body.classList.add("menu-open");
-    navigation.querySelector("a")?.focus();
-  };
-
-  menuButton?.addEventListener("click", () => {
-    menuButton.getAttribute("aria-expanded") === "true" ? closeMenu() : openMenu();
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && menuButton?.getAttribute("aria-expanded") === "true") {
-      closeMenu(true);
+  function cleanCampaignTags(params) {
+    const tags = new URLSearchParams();
+    for (const key of campaignParameters) {
+      const rawValue = params.get(key) ?? "";
+      const cleanValue = rawValue.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, " ").trim();
+      const value = Array.from(cleanValue).slice(0, 100).join("");
+      if (value) tags.set(key, value);
     }
-  });
-
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 1023) closeMenu();
-  });
-
-  document.querySelectorAll('a[href^="#"]').forEach((link) => {
-    link.addEventListener("click", (event) => {
-      const selector = link.getAttribute("href");
-      const target = selector && selector !== "#" ? document.querySelector(selector) : null;
-      if (!target) return;
-      event.preventDefault();
-      closeMenu();
-      target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-      if (selector !== "#top") window.history.replaceState(null, "", selector);
-    });
-  });
-
-  if ("IntersectionObserver" in window && !reducedMotion) {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.12 });
-    revealItems.forEach((item) => revealObserver.observe(item));
-  } else {
-    revealItems.forEach((item) => item.classList.add("is-visible"));
+    return tags;
   }
 
-  if ("IntersectionObserver" in window) {
-    const navObserver = new IntersectionObserver((entries) => {
-      const active = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (!active) return;
-      navLinks.forEach((link) => {
-        const selected = link.dataset.section === active.target.id;
-        link.classList.toggle("is-active", selected);
-        selected ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current");
-      });
-    }, { rootMargin: "-32% 0px -54% 0px", threshold: [0.05, 0.25, 0.5] });
+  function getCampaignTags() {
+    const query = new URLSearchParams(window.location.search);
+    const tags = cleanCampaignTags(query);
 
-    navLinks.forEach((link) => {
-      const section = document.getElementById(link.dataset.section || "");
-      if (section) navObserver.observe(section);
-    });
+    try {
+      if (campaignParameters.some((key) => query.has(key))) {
+        window.sessionStorage.setItem(storageKey, tags.toString());
+      } else {
+        const savedTags = window.sessionStorage.getItem(storageKey);
+        return cleanCampaignTags(new URLSearchParams(savedTags));
+      }
+    } catch {
+      // Метки из текущей ссылки доступны и при недоступном хранилище вкладки.
+    }
+
+    return tags;
   }
 
-  const quiz = document.getElementById("quiz");
-  const submit = document.getElementById("quiz-submit");
-  const reset = document.getElementById("quiz-reset");
-  const result = document.getElementById("quiz-result");
-  const answeredNode = document.getElementById("answered");
-  const progressNode = document.getElementById("progress");
-  const resultLabel = document.getElementById("result-label");
-  const resultTitle = document.getElementById("result-title");
-  const resultText = document.getElementById("result-text");
-  const questionNames = ["q1", "q2", "q3", "q4", "q5", "q6"];
+  function initMetrika() {
+    const value = document.querySelector('meta[name="yandex-metrika-counter"]')?.content.trim();
+    const counterId = Number(value);
+    if (!/^\d+$/.test(value) || !Number.isSafeInteger(counterId) || counterId < 1) return;
 
-  const answers = () => {
-    const data = new FormData(quiz);
-    return questionNames.map((name) => data.get(name)).filter(Boolean);
-  };
+    if (typeof window.ym !== "function") {
+      const queue = function () {
+        queue.a.push(arguments);
+      };
+      queue.a = [];
+      queue.l = Date.now();
+      window.ym = queue;
+    }
 
-  const updateQuiz = () => {
-    const count = answers().length;
-    if (answeredNode) answeredNode.textContent = String(count);
-    if (progressNode) progressNode.style.width = `${count / questionNames.length * 100}%`;
-    if (submit) submit.disabled = count !== questionNames.length;
-    if (result && !result.hidden) result.hidden = true;
-  };
+    window.ym(counterId, "init", {
+      clickmap: false,
+      trackLinks: false,
+      webvisor: false,
+    });
 
-  quiz?.addEventListener("change", updateQuiz);
+    if (!document.querySelector(`script[src="${metrikaTag}"]`)) {
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = metrikaTag;
+      document.head.append(script);
+    }
 
-  quiz?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const values = answers();
-    if (values.length !== questionNames.length || !result) return;
-    const blindZones = values.filter((value) => value === "no" || value === "unknown").length;
-    const hasRisks = blindZones >= 2;
-    result.classList.toggle("has-risks", hasRisks);
-    if (resultLabel) resultLabel.textContent = hasRisks ? "Есть зоны для разбора" : "Базовая прозрачность есть";
-    if (resultTitle) resultTitle.textContent = hasRisks
-      ? `${blindZones} из 6 ответов указывают на возможные слепые зоны`
-      : "Критичных сигналов по этому тесту немного";
-    if (resultText) resultText.textContent = hasRisks
-      ? "На диагностике определим, каких данных и инструментов контроля не хватает вашему бизнесу в первую очередь."
-      : "Это не означает, что финансовая система полностью исправна. На встрече можно глубже проверить взаимосвязь отчётов и качество управленческих данных.";
-    result.hidden = false;
-    result.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
-  });
+    return counterId;
+  }
 
-  reset?.addEventListener("click", () => {
-    quiz?.reset();
-    if (result) result.hidden = true;
-    updateQuiz();
-    quiz?.querySelector("input")?.focus();
-  });
+  function showPreviewInstagram() {
+    const { hostname, search } = window.location;
+    const isPreviewHost = ["localhost", "127.0.0.1", "[::1]"].includes(hostname)
+      || hostname.endsWith("--preview.chatgpt.site");
+    if (!isPreviewHost || new URLSearchParams(search).get("preview_instagram") !== "1") return;
+
+    const instagram = document.getElementById("preview-instagram-contact");
+    if (instagram) instagram.after(instagram.content.cloneNode(true));
+  }
+
+  const campaignLines = Array.from(getCampaignTags(), ([key, value]) => `${key}=${value}`);
+  const greeting = "Здравствуйте, Максим! Хочу записаться на разбор финансов бизнеса.";
+  const draft = campaignLines.length ? `${greeting}\n\n${campaignLines.join("\n")}` : greeting;
+  const counterId = initMetrika();
+
+  function reachGoal(goal) {
+    if (counterId) window.ym(counterId, "reachGoal", goal);
+  }
+
+  showPreviewInstagram();
+  for (const link of document.querySelectorAll("a[data-telegram]")) {
+    const telegramUrl = new URL(link.href);
+    telegramUrl.search = `text=${encodeURIComponent(draft)}`;
+    link.href = telegramUrl.href;
+  }
+
+  for (const link of document.querySelectorAll("a[data-contact-channel]")) {
+    const goal = contactGoals.get(link.dataset.contactChannel);
+    if (!goal) continue;
+
+    link.addEventListener("click", () => reachGoal(goal));
+    link.addEventListener("auxclick", (event) => {
+      if (event.button === 1) reachGoal(goal);
+    });
+  }
 })();
