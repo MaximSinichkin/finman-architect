@@ -98,7 +98,7 @@
   }
 
   const campaignLines = Array.from(getCampaignTags(), ([key, value]) => `${key}=${value}`);
-  const greeting = "Здравствуйте, Максим! Хочу записаться на разбор финансов бизнеса.";
+  const greeting = "Здравствуйте, Максим! Хочу обсудить финансовую задачу бизнеса";
   const draft = campaignLines.length ? `${greeting}\n\n${campaignLines.join("\n")}` : greeting;
   const counterId = initMetrika();
 
